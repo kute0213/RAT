@@ -23,7 +23,7 @@ $checks = [
     'uploads/config 可写'   => is_writable(Bootstrap::root() . '/uploads/config'),
     'uploads/install 可写'  => is_writable(Bootstrap::root() . '/uploads/install'),
     'uploads/nodes 可写'    => is_writable(Bootstrap::root() . '/uploads/nodes'),
-    'storage/logs 可写'     => is_writable(Bootstrap::root() . '/storage/logs'),
+    'uploads/logs 可写'     => is_writable(Bootstrap::root() . '/uploads/logs'),
 ];
 $ready = !in_array(false, $checks, true);
 

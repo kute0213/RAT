@@ -10,7 +10,7 @@ return [
     // 数据库：sqlite 或 mysql
     'db' => [
         'type' => 'sqlite',
-        'path' => __DIR__ . '/../uploads/config/db.sqlite',
+        'path' => __DIR__ . '/../../uploads/config/db.sqlite',
         // MySQL 示例：
         // 'type'     => 'mysql',
         // 'host'     => '127.0.0.1',

@@ -11,7 +11,7 @@ DirectoryIndex index.php
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
     # 2. 禁止直接访问内部目录
-    RewriteRule ^(core|middleware|config|storage|docs|script|uploads)(/|$) - [F,L]
+    RewriteRule ^(core|docs|script|uploads)(/|$) - [F,L]
 
     # 3. 禁止直接执行 api 目录下的 PHP 文件
     RewriteRule ^api/.*\.php$ - [F,L]

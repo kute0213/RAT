@@ -72,7 +72,13 @@ final class TaskBus
         $payload = null;
         if (isset($row['payload']) && is_string($row['payload']) && $row['payload'] !== '') {
             $decoded = json_decode($row['payload'], true);
-            $payload = $decoded ?? $row['payload'];
+            if ($decoded === null) {
+                $payload = $row['payload'];
+            } elseif ($decoded === []) {
+                $payload = new \stdClass();
+            } else {
+                $payload = $decoded;
+            }
         }
         return [
             'id'         => (int) $row['id'],

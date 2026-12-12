@@ -8,8 +8,8 @@
 
 ```
 请求 → index.php → App（静态资源 / 异常兜底）
-                 → Router（路由表 config/routes.php）
-                 → Middleware（信封 → 鉴权 → 限流）
+                 → Router（路由表 core/config/routes.php）
+                 → Middleware（core/middleware/，信封 → 鉴权 → 限流）
                  → Controller（api/，只做参数校验 + 编排）
                  → Core 服务（core/，业务与数据访问）
                  → Db（PDO 预处理）
@@ -33,12 +33,13 @@
 | `public/` | 前端静态资源（控制台） | 只读直出 |
 | `api/` | 控制器，命名空间 `Bridge\Api` | 禁止直接访问 `.php` |
 | `core/` | 框架与服务，`Bridge\` | 禁止访问 |
-| `middleware/` | 中间件，`Bridge\Middleware` | 禁止访问 |
-| `config/` | 路由表、配置示例 | 禁止访问 |
-| `storage/` | 缓存/日志/临时文件 | 禁止访问 |
-| `uploads/` | 安装锁、配置、上传文件 | 禁止访问（PHP 读取） |
+| `core/middleware/` | 中间件，`Bridge\Middleware` | 禁止访问 |
+| `core/config/` | 路由表 `routes.php`、配置示例 | 禁止访问 |
+| `uploads/` | **所有运行时文件**：配置/安装锁/数据库/上传/缓存/日志/临时 | 禁止访问（PHP 读写） |
 | `script/` | **杂物**：手动脚本 | 禁止访问，且禁止被任何代码引用 |
 | `docs/` | 文档 | 禁止访问 |
+
+> 运行时产生的任何文件都必须落在 `uploads/` 下并按用途建子目录，禁止在 `core/`、`public/` 等目录写入运行时数据。
 
 ---
 
@@ -65,7 +66,7 @@
 public function action(Request $req, array $params): array
 ```
 
-2. 在 `config/routes.php` 按分组登记：
+2. 在 `core/config/routes.php` 按分组登记：
 
 ```php
 ['POST', '/api/xxx', [XxxController::class, 'action'], [
@@ -127,6 +128,6 @@ public function action(Request $req, array $params): array
 
 - 分支：`main` 保持可部署；功能分支 `feat/xxx`。
 - 提交信息：`feat: ...` / `fix: ...` / `docs: ...` / `chore: ...`。
-- 禁止提交：`uploads/config/*`、`uploads/install/install.lock`、`storage/logs/*`、`script/certs/*`、`*.sqlite`。
+- 禁止提交：`uploads/config/*`、`uploads/install/install.lock`、`uploads/cache/*`、`uploads/logs/*`、`script/certs/*`、`*.sqlite`。
 - 提交者必须为项目所有者本人（不使用自动化代理身份）。
 - 每次功能变更同步更新 `docs/README.md` 的变更记录表。

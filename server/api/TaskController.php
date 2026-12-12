@@ -110,7 +110,7 @@ final class TaskController extends Controller
                 'id'         => (int) $row['id'],
                 'uuid'       => (string) $row['uuid'],
                 'type'       => (string) $row['type'],
-                'payload'    => json_decode((string) $row['payload'], true),
+                'payload'    => self::payloadOf($row),
                 'status'     => (string) $row['status'],
                 'created_by' => (string) $row['created_by'],
                 'created_at' => $row['created_at'],
@@ -138,7 +138,7 @@ final class TaskController extends Controller
                 'id'         => (int) $row['id'],
                 'uuid'       => (string) $row['uuid'],
                 'type'       => (string) $row['type'],
-                'payload'    => json_decode((string) $row['payload'], true),
+                'payload'    => self::payloadOf($row),
                 'status'     => (string) $row['status'],
                 'created_by' => (string) $row['created_by'],
                 'created_at' => $row['created_at'],
@@ -163,5 +163,23 @@ final class TaskController extends Controller
 
         Db::execute('DELETE FROM tasks WHERE id = ?', [$id]);
         return ['deleted' => true, 'id' => $id];
+    }
+
+    /**
+     * 解析指令载荷，空对象保持为 {}（而非 []）。
+     *
+     * @param array<string,mixed> $row
+     */
+    private static function payloadOf(array $row): mixed
+    {
+        $raw = $row['payload'] ?? null;
+        if (!is_string($raw) || $raw === '') {
+            return null;
+        }
+        $decoded = json_decode($raw, true);
+        if ($decoded === null) {
+            return $raw;
+        }
+        return $decoded === [] ? new \stdClass() : $decoded;
     }
 }

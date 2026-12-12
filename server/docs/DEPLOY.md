@@ -25,17 +25,18 @@ server/
 ├── uploads/install  ← Web 用户可写（写 install.lock）
 ├── uploads/nodes    ← Web 用户可写（Agent 上传）
 ├── uploads/results  ← Web 用户可写
-├── storage/cache    ← Web 用户可写（限流）
-├── storage/logs     ← Web 用户可写
+├── uploads/cache    ← Web 用户可写（限流计数）
+├── uploads/logs     ← Web 用户可写（应用日志）
+├── uploads/tmp      ← Web 用户可写（临时文件）
 └── 其余目录         ← 只读
 ```
 
 Linux 示例（Apache 用户为 `www-data`）：
 
 ```bash
-chown -R www-data:www-data uploads storage
-find uploads storage -type d -exec chmod 775 {} \;
-find uploads storage -type f -exec chmod 664 {} \;
+chown -R www-data:www-data uploads
+find uploads -type d -exec chmod 775 {} \;
+find uploads -type f -exec chmod 664 {} \;
 ```
 
 > 严禁把 `uploads/` 设为可执行 PHP 的目录，`.htaccess` 已默认禁用执行。
@@ -81,8 +82,8 @@ server {
     root /var/www/ratbridge;
     index index.php;
 
-    # 内部目录禁止访问
-    location ~ ^/(core|middleware|config|storage|docs|script|uploads)/ {
+    # 内部目录禁止访问（core 内含 config 与 middleware）
+    location ~ ^/(core|docs|script|uploads)/ {
         deny all;
     }
 
@@ -142,7 +143,7 @@ max_execution_time = 60
 安装锁说明：
 
 - `uploads/install/install.lock` 存在即视为已安装，`install.php` 仅显示锁定页。
-- 重装必须手动删除 `install.lock` 与 `config/config.php`（会丢数据，谨慎）。
+- 重装必须手动删除 `uploads/install/install.lock` 与 `uploads/config/config.php`（会丢数据，谨慎）。
 
 ---
 
@@ -174,8 +175,8 @@ max_execution_time = 60
 | 现象 | 排查 |
 | --- | --- |
 | `/` 返回 404 | 未启用 `mod_rewrite`，或 `AllowOverride` 未设为 All |
-| 502/500 | 查看 `storage/logs/app-*.log` 与 PHP-FPM 日志 |
-| 安装提示目录不可写 | 检查 `uploads/*`、`storage/*` 属主与权限 |
+| 502/500 | 查看 `uploads/logs/app-*.log` 与 PHP-FPM 日志 |
+| 安装提示目录不可写 | 检查 `uploads/*` 属主与权限（含 cache/logs/tmp） |
 | 登录后立即 401 | 服务器时间不同步，`ts` 超出 ±300 秒窗口 |
 | 上传失败 | `client_max_body_size`、`php.ini` 上限、`upload_max_bytes` 三处需一致 |
 | 轮询 4002 | 节点被重置 token 或封禁，需更新 Agent 本地 token |

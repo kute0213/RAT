@@ -1,4 +1,4 @@
-# 运行时数据
+# 运行时数据（全部位于 uploads，按用途分类）
 /uploads/config/*
 !/uploads/config/.gitkeep
 /uploads/install/*
@@ -9,13 +9,12 @@
 !/uploads/results/.gitkeep
 /uploads/tokens/*
 !/uploads/tokens/.gitkeep
-
-/storage/cache/*
-!/storage/cache/.gitkeep
-/storage/logs/*
-!/storage/logs/.gitkeep
-/storage/tmp/*
-!/storage/tmp/.gitkeep
+/uploads/cache/*
+!/uploads/cache/.gitkeep
+/uploads/logs/*
+!/uploads/logs/.gitkeep
+/uploads/tmp/*
+!/uploads/tmp/.gitkeep
 
 # 编辑器与系统
 .DS_Store

@@ -34,7 +34,7 @@ final class App
                 return;
             }
 
-            Router::load(Bootstrap::root() . '/config/routes.php');
+            Router::load(Bootstrap::root() . '/core/config/routes.php');
 
             \Bridge\Middleware\CorsMiddleware::handle($req, static function (Request $r): void {
                 \Bridge\Middleware\HttpsMiddleware::handle($r, static function (Request $r2): void {

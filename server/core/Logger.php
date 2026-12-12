@@ -4,14 +4,14 @@ declare(strict_types=1);
 namespace Bridge;
 
 /**
- * 简单文件日志：storage/logs/app-YYYY-MM-DD.log
+ * 简单文件日志：uploads/logs/app-YYYY-MM-DD.log
  */
 final class Logger
 {
     /** @param array<string,mixed> $context */
     public static function write(string $level, string $message, array $context = []): void
     {
-        $dir = Bootstrap::root() . '/storage/logs';
+        $dir = Bootstrap::root() . '/uploads/logs';
         if (!is_dir($dir)) {
             @mkdir($dir, 0775, true);
         }

@@ -59,27 +59,27 @@
 │   ├── TaskBus.php             # 指令领取 / 结果回传
 │   ├── Controller.php          # 控制器基类
 │   ├── Auth.php                # JWT + bcrypt
-│   ├── Logger.php              # storage/logs 日志
+│   ├── Logger.php              # uploads/logs 日志
 │   └── Uuid.php                # 雪花风格 UUID + token
-├── middleware/
+├── core/middleware/
 │   ├── CorsMiddleware.php
 │   ├── HttpsMiddleware.php
+│   ├── EnvelopeMiddleware.php   # 信封 / ts 校验
 │   ├── AdminAuthMiddleware.php
 │   ├── NodeAuthMiddleware.php   # Agent 用 UUID + token 鉴权
 │   └── RateLimitMiddleware.php
-├── config/
+├── core/config/
 │   ├── config.example.php      # 示例配置
 │   └── routes.php              # 路由表（集中式，整齐分类）
-├── storage/                    # 运行时存储（非公开）
-│   ├── cache/
-│   ├── logs/
-│   └── tmp/
-├── uploads/                    # 上传目录（分类清晰）
-│   ├── install/                # 安装锁 install.lock、install.json
+├── uploads/                    # 所有运行时文件（分类存放，非公开）
 │   ├── config/                 # 运行时配置 config.php、db.sqlite
-│   ├── nodes/                  # 被控端上传的文件
+│   ├── install/                # 安装锁 install.lock
+│   ├── nodes/                  # 被控端上传的文件（按 UUID 分目录）
 │   ├── results/                # 结果文件
-│   └── tokens/                 # 临时 token 存储（如需要）
+│   ├── tokens/                 # 临时 token 存储（如需要）
+│   ├── cache/                  # 限流计数等缓存
+│   ├── logs/                   # 应用日志
+│   └── tmp/                    # 临时文件
 ├── script/                     # 杂物：一次性脚本、调试脚本、示例数据
 │   ├── seed_demo.php
 │   ├── gen_cert.sh             
@@ -93,7 +93,8 @@
     └── DEPLOY.md               # 部署说明
 ```
 
-> 主目录只放：`install.php`、`index.php`、`.htaccess`，保持干净。
+> 主目录只放：`install.php`、`index.php`、`.htaccess` 与 `api/`、`core/`、`public/`、`uploads/`、`script/`、`docs/` 六个目录。
+> 所有运行时数据（配置、数据库、上传、缓存、日志、临时文件）统一位于 `uploads/`。
 
 ---
 
@@ -348,19 +349,19 @@ Bridge 不保存 Agent 代码、不信任 Agent 执行结果，仅做中转 & �
 
 1. **严格分层**：Controller 只处理输入输出 + 鉴权；业务逻辑下沉到 Service/Model。
 2. **所有响应走 `JsonResponse::ok/error`**，禁止直接 `echo json_encode`。
-3. **路由集中配置**：全部写在 `config/routes.php`，禁止控制器里自己挂路由。
+3. **路由集中配置**：全部写在 `core/config/routes.php`，禁止控制器里自己挂路由。
 4. **SQL 必须用 PDO 预处理**，严禁拼字符串。
 5. **统一错误码**：见第 4.2 节，所有抛出的业务异常都映射到这些码。
 6. **时区统一 UTC**，存 DB 用 DATETIME，展示时再转。
 7. **upload 和 script 严格隔离**：`script/` 内文件绝不被自动加载或路由命中。
 8. **禁止 eval / exec / system / passthru**（服务端自身）。
-9. **Git 忽略**：`uploads/config/*`、`uploads/install/install.lock`、`storage/logs/*`、`storage/cache/*`。
+9. **Git 忽略**：`uploads/config/*`、`uploads/install/install.lock`、`uploads/logs/*`、`uploads/cache/*`。
 
 ---
 
 ## 11. 安全考虑（本项目自身）
 
-- 强制 HTTPS：`middleware/HttpsMiddleware.php` 检测非 HTTPS 直接 403。
+- 强制 HTTPS：`core/middleware/HttpsMiddleware.php` 检测非 HTTPS 直接 403。
 - 时间戳窗口：请求 `ts` 与服务端相差超过 5 分钟 → 4003。
 - 节点 token 与 UUID 绑定，重置后旧 token 立即失效。
 - Admin 密码使用 `password_hash(PASSWORD_BCRYPT)`。

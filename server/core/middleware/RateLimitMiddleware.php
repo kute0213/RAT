@@ -23,7 +23,7 @@ final class RateLimitMiddleware
         }
 
         $key = preg_replace('/[0-9]+/', ':id', $req->path) ?? $req->path;
-        $file = Bootstrap::root() . '/storage/cache/rl-' . md5($req->ip() . '|' . $key) . '.json';
+        $file = Bootstrap::root() . '/uploads/cache/rl-' . md5($req->ip() . '|' . $key) . '.json';
         $now = time();
 
         $fh = @fopen($file, 'c+');

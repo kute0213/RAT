@@ -43,7 +43,7 @@ final class Bootstrap
         spl_autoload_register(static function (string $class): void {
             $prefixes = [
                 'Bridge\\Api\\'        => self::root() . '/api/',
-                'Bridge\\Middleware\\' => self::root() . '/middleware/',
+                'Bridge\\Middleware\\' => self::root() . '/core/middleware/',
                 'Bridge\\'             => self::root() . '/core/',
             ];
 
@@ -69,9 +69,9 @@ final class Bootstrap
             'uploads/nodes',
             'uploads/results',
             'uploads/tokens',
-            'storage/cache',
-            'storage/logs',
-            'storage/tmp',
+            'uploads/cache',
+            'uploads/logs',
+            'uploads/tmp',
         ];
         foreach ($dirs as $dir) {
             $path = self::root() . '/' . $dir;

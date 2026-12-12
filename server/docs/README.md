@@ -14,7 +14,7 @@ RAT Bridge 是一个 **PHP 编写的 HTTPS 轮询中转服务端**：
 - **Controller（控制端）**：管理员的浏览器控制台（前后端分离，全部走 API）。
 - **Bridge（本服务端）**：负责节点注册、UUID 分配、指令暂存、结果落库、文件中转。
 
-所有请求与响应都使用**同一套 JSON 信封**，所有路由集中在 `config/routes.php` 分类登记。
+所有请求与响应都使用**同一套 JSON 信封**，所有路由集中在 `core/config/routes.php` 分类登记。
 
 ---
 
@@ -41,18 +41,21 @@ RAT Bridge 是一个 **PHP 编写的 HTTPS 轮询中转服务端**：
 Agent(学生实现) ──HTTPS/JSON──┘         │
                                        ├── uploads/nodes/<uuid>/   文件
                                        ├── uploads/config/         配置+数据库
-                                       └── storage/logs/           日志
+                                       └── uploads/logs/           日志
 ```
 
 请求处理链：
 
 ```
-index.php → App → Router(config/routes.php) → Middleware(信封/鉴权/限流) → Controller → Core 服务 → PDO
+index.php → App → Router(core/config/routes.php) → Middleware(信封/鉴权/限流) → Controller → Core 服务 → PDO
 ```
 
 ---
 
 ## 4. 目录结构
+
+> 主目录只保留 `install.php` / `index.php` / `.htaccess` 与 5 个文件夹。
+> `uploads/` 收纳**全部运行时产生的文件**，按用途分类；`core/` 内含 `config/` 与 `middleware/`。
 
 ```
 server/
@@ -64,11 +67,19 @@ server/
 │   ├── css/app.css
 │   └── js/app.js
 ├── api/                 # 控制器（按资源分类）
-├── core/                # 框架与服务（自动加载、路由、DB、JWT、雪花 UUID...）
-├── middleware/          # 中间件（CORS/HTTPS/信封/Admin/Node/限流）
-├── config/              # 路由表 + 配置示例
-├── storage/             # 缓存 / 日志 / 临时（不可访问）
-├── uploads/             # 安装锁 / 配置 / 上传文件（不可访问）
+├── core/                # 框架与服务
+│   ├── config/          #   路由表 routes.php + 配置示例
+│   ├── middleware/      #   中间件（CORS/HTTPS/信封/Admin/Node/限流）
+│   └── *.php            #   自动加载、路由、DB、JWT、雪花 UUID、日志...
+├── uploads/             # 所有运行时文件（不可直接访问）
+│   ├── config/          #   运行时配置 config.php + SQLite 库
+│   ├── install/         #   安装锁 install.lock
+│   ├── nodes/           #   被控端上传文件（按 UUID 分目录）
+│   ├── results/         #   结果文件
+│   ├── tokens/          #   临时令牌
+│   ├── cache/           #   限流计数等缓存
+│   ├── logs/            #   应用日志
+│   └── tmp/             #   临时文件
 ├── script/              # 杂物脚本（不被调用、不被依赖）
 └── docs/                # 全部文档
 ```
@@ -79,8 +90,8 @@ server/
 
 ```bash
 # 1) 上传 server/ 到站点根目录，配置 Web 根与 HTTPS
-# 2) 赋权
-chown -R www-data:www-data uploads storage
+# 2) 赋权（只需 uploads 可写）
+chown -R www-data:www-data uploads
 # 3) 浏览器访问
 https://your-domain/install.php
 # 4) 安装完成后访问
@@ -136,6 +147,7 @@ pending → acked → done / failed
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-12 | 1.1.0 | 结构调整：`config/`、`middleware/` 合并进 `core/`；`storage/` 合并进 `uploads/`，所有运行时文件统一收敛到 `uploads/` 分类存放 |
 | 2026-12-12 | 1.0.1 | 修复控制台 GET 查询串拼接、设置页文档入口改为本地说明、补充 Agent 下载参数说明 |
 | 2026-12-12 | 1.0.0 | 首个版本：安装向导、节点/指令/结果/文件 API、控制台、五份文档 |
 
