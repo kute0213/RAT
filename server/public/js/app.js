@@ -81,7 +81,8 @@
     if (method === 'GET') {
       const env = buildEnvelope(type, null);
       const qs = new URLSearchParams({ ver: env.ver, type: env.type, ts: String(env.ts) });
-      res = await fetch(BASE + path + '?' + qs.toString(), { method: 'GET', headers, cache: 'no-store' });
+      const sep = path.indexOf('?') === -1 ? '?' : '&';
+      res = await fetch(BASE + path + sep + qs.toString(), { method: 'GET', headers, cache: 'no-store' });
     } else {
       headers['Content-Type'] = 'application/json';
       res = await fetch(BASE + path, {

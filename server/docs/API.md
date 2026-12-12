@@ -425,7 +425,7 @@ GET /api/nodes?ver=1.0&type=node.list&ts=1734000000
 
 - 只能访问自己目录 `uploads/nodes/<uuid>/` 下的文件。
 - 成功时返回二进制流（`Content-Disposition: attachment`），失败返回 JSON 错误。
-- 由于是 GET，uuid/token 需要放在查询参数里（或改用头部 `Authorization: Bearer <token>` 并配合 `uuid` 查询）。
+- 由于是 GET，`uuid` / `token` / `ts` 需放在查询参数中（信封会从 query 自动读取）。
 
 ### 3.7 指令类型约定（服务端不解析，仅透传）
 
