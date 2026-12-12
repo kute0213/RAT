@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAT Bridge · 控制台</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- 登录 -->
+<section id="loginView" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>RAT Bridge</h1>
+        <p>HTTPS 轮询中转控制台</p>
+      </div>
+    </div>
+    <form id="loginForm">
+      <label>用户名</label>
+      <input type="text" id="loginUser" autocomplete="username" required>
+      <label>密码</label>
+      <input type="password" id="loginPass" autocomplete="current-password" required>
+      <div id="loginMsg" class="form-msg"></div>
+      <button type="submit" class="btn primary block" id="loginBtn">登录</button>
+    </form>
+    <p class="hint">仅限授权设备与隔离实验环境使用</p>
+  </div>
+</section>
+
+<!-- 控制台 -->
+<section id="appView" class="hidden">
+  <header class="topbar">
+    <div class="left">
+      <span class="brand-dot"></span>
+      <strong>RAT Bridge</strong>
+      <nav class="tabs" id="tabs">
+        <button data-tab="nodes" class="tab active">节点</button>
+        <button data-tab="tasks" class="tab">指令</button>
+        <button data-tab="results" class="tab">结果</button>
+        <button data-tab="settings" class="tab">设置</button>
+      </nav>
+    </div>
+    <div class="right">
+      <div class="stats" id="statsBar"></div>
+      <span class="user" id="userName"></span>
+      <button class="btn ghost sm" id="logoutBtn">退出</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- 节点 -->
+    <section class="panel" id="panel-nodes">
+      <div class="panel-head">
+        <h2>节点列表</h2>
+        <div class="filters">
+          <select id="nodeStatusFilter">
+            <option value="">全部状态</option>
+            <option value="online">在线</option>
+            <option value="offline">离线</option>
+            <option value="banned">已封禁</option>
+          </select>
+          <button class="btn ghost sm" id="refreshNodes">刷新</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>状态</th><th>UUID</th><th>主机名</th><th>IP</th><th>系统</th>
+              <th>版本</th><th>最后在线 (UTC)</th><th class="right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="nodesBody"><tr><td colspan="8" class="empty">加载中...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="table-foot" id="nodesFoot"></p>
+    </section>
+
+    <!-- 指令 -->
+    <section class="panel hidden" id="panel-tasks">
+      <div class="panel-head">
+        <h2>指令队列</h2>
+        <div class="filters">
+          <select id="taskStatusFilter">
+            <option value="">全部状态</option>
+            <option value="pending">pending</option>
+            <option value="acked">acked</option>
+            <option value="done">done</option>
+            <option value="failed">failed</option>
+          </select>
+          <input type="text" id="taskUuidFilter" placeholder="按 UUID 过滤">
+          <button class="btn ghost sm" id="refreshTasks">刷新</button>
+          <button class="btn primary sm" id="newTaskBtn">下发指令</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>ID</th><th>目标节点</th><th>类型</th><th>状态</th><th>创建时间 (UTC)</th><th class="right">操作</th></tr>
+          </thead>
+          <tbody id="tasksBody"><tr><td colspan="6" class="empty">加载中...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="table-foot" id="tasksFoot"></p>
+    </section>
+
+    <!-- 结果 -->
+    <section class="panel hidden" id="panel-results">
+      <div class="panel-head">
+        <h2>最近结果</h2>
+        <div class="filters">
+          <input type="text" id="resultUuidFilter" placeholder="按 UUID 过滤">
+          <button class="btn ghost sm" id="refreshResults">刷新</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>结果 ID</th><th>任务 ID</th><th>节点</th><th>退出码</th><th>时间 (UTC)</th><th class="right">操作</th></tr>
+          </thead>
+          <tbody id="resultsBody"><tr><td colspan="6" class="empty">加载中...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="panel hidden" id="panel-settings">
+      <div class="panel-head"><h2>账户与系统</h2></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>修改密码</h3>
+          <form id="pwdForm">
+            <label>原密码</label>
+            <input type="password" id="pwdOld" required autocomplete="current-password">
+            <label>新密码（至少 8 位）</label>
+            <input type="password" id="pwdNew" required minlength="8" autocomplete="new-password">
+            <label>确认新密码</label>
+            <input type="password" id="pwdNew2" required minlength="8" autocomplete="new-password">
+            <div id="pwdMsg" class="form-msg"></div>
+            <button type="submit" class="btn primary">保存新密码</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>服务状态</h3>
+          <ul class="kv" id="serverInfo"><li><span>加载中</span><span></span></li></ul>
+          <h3 style="margin-top:18px;">文档</h3>
+          <ul class="links">
+            <li><a href="../docs/README.md" target="_blank" rel="noopener">项目说明 README</a></li>
+            <li><a href="../docs/API.md" target="_blank" rel="noopener">API 文档（含 Agent 规范）</a></li>
+            <li><a href="../docs/DB.md" target="_blank" rel="noopener">数据库设计</a></li>
+            <li><a href="../docs/DEV_GUIDE.md" target="_blank" rel="noopener">开发规范</a></li>
+            <li><a href="../docs/DEPLOY.md" target="_blank" rel="noopener">部署说明</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</section>
+
+<!-- 通用弹窗 -->
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle">标题</h3>
+      <button class="btn ghost sm" id="modalClose">关闭</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

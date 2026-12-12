@@ -1,0 +1,29 @@
+# 运行时数据
+/uploads/config/*
+!/uploads/config/.gitkeep
+/uploads/install/*
+!/uploads/install/.gitkeep
+/uploads/nodes/*
+!/uploads/nodes/.gitkeep
+/uploads/results/*
+!/uploads/results/.gitkeep
+/uploads/tokens/*
+!/uploads/tokens/.gitkeep
+
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/tmp/*
+!/storage/tmp/.gitkeep
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+
+# 本地证书
+/script/certs/
